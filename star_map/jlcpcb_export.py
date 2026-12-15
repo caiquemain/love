@@ -131,7 +131,7 @@ def export_bom_csv(layout: BoardLayout, bom_path: Path) -> list[dict[str, str]]:
 
     rows: list[dict[str, str]] = []
     # Ordem legível: J1 primeiro, depois LEDs, depois resistores
-    order_priority = {"C283540": 0, "C23186": 1, "C424133": 2, "C21190": 3, "C21189": 4}
+    order_priority = {"C2681548": 0, "C23186": 1, "C424133": 2, "C21190": 3, "C21189": 4}
     for (comment, footprint, lcsc), desigs in sorted(
         grouped.items(), key=lambda kv: (order_priority.get(kv[0][2], 99), kv[0][2])
     ):

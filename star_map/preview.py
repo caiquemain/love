@@ -36,17 +36,10 @@ def render_front_preview(sky: SkyData, out_path: Path) -> None:
     ax.add_patch(Circle((0, 0), config.BOARD_RADIUS_MM + 0.35, facecolor="#1c212b", edgecolor="none", zorder=1))
     ax.add_patch(Circle((0, 0), config.BOARD_RADIUS_MM, facecolor="#090b10", edgecolor="#3f4756", linewidth=1.2, zorder=2))
 
-    # Furos de blindagem do conector USB-C visíveis no contorno sul (PTH dourado)
-    for sx, sy in config.USBC_SHIELD_SLOTS_LOCAL:
-        ax.add_patch(Rectangle((sx - 0.50, sy - 0.85), 1.00, 1.70, facecolor="#cfa84e", edgecolor="none", zorder=3))
-        ax.add_patch(Rectangle((sx - 0.25, sy - 0.60), 0.50, 1.20, facecolor="#10131a", edgecolor="none", zorder=4))
-
-    # Anel do horizonte Ø92 mm (F.Cu + F.Mask dourado) com abertura no Sul (170°..190°)
-    # Em coordenadas de gráfico com Y invertido, ângulo matplotlib teta a partir de +X no sentido horário = -atan2(y, x)
-    # Como ax.set_ylim(58.5, -54.5) inverte Y, usar pontos amostrados garante posição 100% exata.
-    angles_deg = [190.0 + i * (340.0 / 360.0) for i in range(361)]
-    pts_h = [_sky_xy(config.SKY_RADIUS_MM, a) for a in angles_deg]
-    ax.plot([p[0] for p in pts_h], [p[1] for p in pts_h], color="#c9a348", linewidth=0.95, alpha=0.88, zorder=5)
+    # Anel do horizonte Ø92 mm completo (360° em F.Cu + F.Mask dourado, sem furos passantes no USB-C)
+    ax.add_patch(
+        Circle((0, 0), config.SKY_RADIUS_MM, facecolor="none", edgecolor="#c9a348", linewidth=0.95, alpha=0.88, zorder=5)
+    )
 
     # Linhas das constelações em ouro ENIG (0.25 mm)
     segs = [[(s.x1, s.y1), (s.x2, s.y2)] for s in sky.constellation_segments]
@@ -182,10 +175,10 @@ def render_back_preview(layout: BoardLayout, out_path: Path) -> None:
     for col, segs in by_color.items():
         ax.add_collection(LineCollection(segs, colors=col, linewidths=1.35, capstyle="round", alpha=0.92, zorder=4))
 
-    # Componentes SMT em B.Cu
+    # Componentes SMT em B.Cu (sem designadores D1/R1/J1 na serigrafia B.SilkS)
     for comp in layout.components:
         if comp.designator == "J1":
-            corners = [(-4.60, -3.40), (4.60, -3.40), (4.60, 3.90), (-4.60, 3.90)]
+            corners = [(-4.50, -4.625), (4.50, -4.625), (4.50, 2.206), (-4.50, 2.206)]
             poly = [(-bx, by) for lx, ly in corners for bx, by in [kicad_local_to_board(comp.x_mm, comp.y_mm, comp.rot_deg, lx, ly)]]
             ax.add_patch(Polygon(poly, facecolor="#2b313f", edgecolor="#cdd4e0", linewidth=0.8, alpha=0.9, zorder=5))
         elif comp.designator.startswith("D"):
@@ -214,28 +207,22 @@ def render_back_preview(layout: BoardLayout, out_path: Path) -> None:
                 poly = [(-(p.board_x + lx * c + ly * s), p.board_y - lx * s + ly * c) for lx, ly in pad_corners]
                 pcol = "#2ec4d6" if p.net == "GND" else ("#e85d4a" if p.net == "+5V" else "#dcb558")
                 ax.add_patch(Polygon(poly, facecolor=pcol, edgecolor="#090b10", linewidth=0.25, alpha=0.92, zorder=6))
-                if p.pad_type == "thru_hole":
-                    ax.add_patch(Circle((vx, vy), radius=min(p.drill_x, p.drill_y) / 2.0, facecolor="#10131a", edgecolor="none", zorder=7))
 
-        # Designador B.SilkS legível na vista espelhada
-        rx = -(comp.x_mm + comp.ref_x_offset)
-        ry = comp.y_mm + comp.ref_y_offset
-        ax.text(
-            rx,
-            ry,
-            comp.designator,
-            color="#f0f4fa",
-            fontsize=4.2,
-            fontfamily="monospace",
-            fontweight="bold",
-            ha="center",
-            va="center",
-            zorder=8,
-        )
-
-    # Placa de serigrafia traseira (B.SilkS monoespaçada)
+    # Zona keepout + placa de serigrafia traseira (B.SilkS monoespaçada)
     px, py = -layout.plaque.cx, layout.plaque.cy
     hw = min(26.5, layout.plaque.width / 2.0 - 0.5)
+    ax.add_patch(
+        Rectangle(
+            (px - layout.plaque.width / 2.0, py - layout.plaque.height / 2.0),
+            layout.plaque.width,
+            layout.plaque.height,
+            facecolor="none",
+            edgecolor="#262d3d",
+            linewidth=0.6,
+            linestyle=":",
+            zorder=7,
+        )
+    )
     ax.plot([px - hw, px + hw], [py - 4.2, py - 4.2], color="#dce3ef", linewidth=0.75, alpha=0.85, zorder=8)
     ax.plot([px - hw, px + hw], [py + 4.2, py + 4.2], color="#dce3ef", linewidth=0.75, alpha=0.85, zorder=8)
     ax.text(px, py - 2.4, config.BACK_COORDS, color="#ffffff", fontsize=6.6, fontfamily="DejaVu Sans Mono", fontweight="bold", ha="center", va="center", zorder=9)
