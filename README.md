@@ -24,7 +24,8 @@ Projeto em Python que gera programaticamente uma placa de circuito impresso (PCB
 
 ```text
 .
-├── generate_star_map.py     # Ponto de entrada CLI completo
+├── generate_star_map.py     # Ponto de entrada CLI da PCB estelar
+├── generate_case_3d.py      # Ponto de entrada CLI da caixa musical e porta-anéis 3D
 ├── requirements.txt         # Dependências Python
 ├── star_map/
 │   ├── config.py            # Parâmetros astronômicos, geometria, LCSC BOM e textos
@@ -33,6 +34,11 @@ Projeto em Python que gera programaticamente uma placa de circuito impresso (PCB
 │   ├── kicad_writer.py      # Gerador S-expression KiCad 8 (.kicad_pcb)
 │   ├── jlcpcb_export.py     # DRC, Gerbers/Excellon (.zip), BOM.csv e CPL.csv (validado com kicad-cli)
 │   └── preview.py           # Renderização de preview_front.png e preview_back.png (2400×2400)
+├── case_3d/
+│   ├── config.py            # Parâmetros dimensionais do corpo 16 lados, astrolábio e bezel interno
+│   ├── geometry.py          # Modelagem CadQuery/OpenCascade das 4 peças e checagem cinemática
+│   ├── validate.py          # Auditoria de malha (watertight, manifold, volume, bounding box)
+│   └── render.py            # Renderização offscreen VTK (preview_case_3d.png)
 └── output/
     ├── star_map.kicad_pcb   # Placa KiCad 8 pronta para inspeção
     ├── gerbers.zip          # Gerbers + furação Excellon (PTH/NPTH)
@@ -40,7 +46,14 @@ Projeto em Python que gera programaticamente uma placa de circuito impresso (PCB
     ├── CPL.csv              # Arquivo Pick & Place padrão JLCPCB (Bottom)
     ├── drc_report.json      # Relatório completo do kicad-cli pcb drc
     ├── preview_front.png    # Prévia artística da face frontal (ENIG + iluminação)
-    └── preview_back.png     # Prévia técnica da face traseira (visão espelhada direta)
+    ├── preview_back.png     # Prévia técnica da face traseira (visão espelhada direta)
+    └── 3d_case/
+        ├── lid_pcb_holder.stl   # Peça 1: Tampa superior astrolábio (PCB invertida e dobradiça)
+        ├── lid_bezel_ring.stl   # Peça 2: Aro/bezel interno chanfrado com lábio de retenção 1,2 mm
+        ├── base_ring_box.stl    # Peça 3: Base 16 facetas com pedestal, inscrição e cavidade
+        ├── bottom_cover.stl     # Peça 4: Tampa inferior de fechamento (4× M2)
+        ├── mesh_validation.json # Relatório de validação watertight/manifold (trimesh)
+        └── preview_case_3d.png  # Prévia 3D (tampa fechada, aberta 95° e vista explodida)
 ```
 
 ## Como Executar
@@ -100,3 +113,36 @@ Em seguida, execute novamente `python3 generate_star_map.py`.
    - **Tooling Holes:** Added by JLCPCB
 3. Envie `output/BOM.csv` e `output/CPL.csv`.
 4. Na etapa **Component Placements Preview** da JLCPCB, confira visualmente a orientação do conector USB-C (`J1`) voltado para a borda sul e dos LEDs *reverse-mount* (`D1..D18`) centralizados sobre os furos ópticos de `1.70 mm`.
+
+## Caixa Musical e Porta-Anéis 3D (`output/3d_case/`)
+
+O gerador paramétrico `generate_case_3d.py` modela em **CadQuery / OpenCascade** um estojo joalheiro estilo **astrolábio** de **16 facetas (`Ø 111,0 mm` face-a-face)** sob medida para alojar a PCB estelar invertida (`Ø 100,0 × 1,6 mm`), dois anéis de compromisso e toda a eletrônica embarcada, validando as malhas `.stl` com `trimesh` e renderizando `output/3d_case/preview_case_3d.png`.
+
+### Gerar os arquivos STL e a prévia 3D
+
+```bash
+python3 generate_case_3d.py
+```
+
+### Especificações das 4 Peças
+
+- **Peça 1 — `lid_pcb_holder.stl` (Tampa Superior Estilo Astrolábio):**
+  - Corpo prismático de **16 lados** (`Ø 111,0 mm`) com chanfro externo de `1,2 mm`, cintura escalonada e coroa superior em 2 degraus (`13,0 mm` de altura total).
+  - Face externa gravada em baixo-relevo (`0,60 mm`) com anéis orbitais concêntricos, eclíptica excêntrica, marcadores cardeais (`N / S / L / O`), estrela zenital, lua crescente e o texto `"2026.06.06 • ARACAJU"` no centro.
+  - Rebaixo interno invertido (`Ø 100,5 × 1,8 mm`) com cavidade SMD (`Ø 92,0 × 4,5 mm`), alívio USB-C + canaleta oculta de 2 fios para a dobradiça (12h), bolso oculto para ímã de neodímio (`Ø 6,2 × 2,2 mm`) às 6h e dobradiça integrada para pino de `2,0 mm` (`Ø 2,25 mm`) limitada a `100°`.
+- **Peça 2 — `lid_bezel_ring.stl` (Bezel Interno de Retenção):**
+  - Aro circular (`Ø 101,8 mm` externo × `1,95 mm`) com lábio de retenção de **`1,2 mm`** (`Ø 97,6 mm` interno) e chanfro de `45°`, mantendo a PCB presa com a face estrelada (`F.Cu`) iluminando os anéis ao abrir a tampa.
+- **Peça 3 — `base_ring_box.stl` (Base 16 Facetas & Pedestal Porta-Anéis):**
+  - Corpo de 16 lados com chanfro inferior de `1,2 mm`, cintura escalonada na junção com a tampa e recorte frontal ergonômico chanfrado para o polegar (*thumb notch*) às 6h.
+  - Galeria interna com pedestal central elevado (`Ø 64,0 mm × 4,0 mm`, borda chanfrada a `45°`) contendo duas fendas paralelas curvas (`22,6 × 4,1 × 12,0 mm` com `0,6 mm` de folga para veludo), cercado por rebaixo perimetral gravado em baixo-relevo (`0,50 mm`) com `while(alive) { love(you); }`.
+  - Cavidade eletrônica inferior preservada (`Ø 96,0 mm × 18,0 mm`) para `DY-SV17F`, bateria LiPo, `TP4056 + MT3608` (com recorte traseiro USB-C `9,2 × 3,4 mm`), alto-falante `Ø 28 mm` (grade lateral hexagonal com 7 microfuros `Ø 1,8 mm`) e sensor `Reed Switch` abaixo do ímã da tampa.
+- **Peça 4 — `bottom_cover.stl` (Tampa do Fundo):**
+  - Disco de fechamento (`Ø 102,0 mm × 2,0 mm`) com 4 furos escareados para microparafusos `M2`.
+
+### Fabricação via JLCPCB 3D Printing
+
+- Envie os 4 arquivos `.stl` da pasta `output/3d_case/` selecionando unidade em **mm**.
+- Processos recomendados: **SLA Resina** (máxima nitidez nas gravações de `0,5–0,6 mm`) ou **MJF Nylon (PA12)** (alta resistência mecânica na dobradiça).
+- Monte inserindo o ímã `Ø 6 × 2 mm` antes da PCB e travando-a com `lid_bezel_ring.stl`; finalize com pino `Ø 2,0 mm` na dobradiça e 4 parafusos `M2` na tampa inferior.
+
+

@@ -1,0 +1,147 @@
+{
+  "kinematics": {
+    "cover_base_interference_mm3": 0.0,
+    "bezel_lid_interference_mm3": 0.0,
+    "pcb_lid_interference_mm3": 0.0,
+    "pcb_bezel_interference_mm3": 0.0,
+    "hinge_sweep_mm3": {
+      "0deg": 0.0,
+      "30deg": 0.0,
+      "60deg": 0.0,
+      "90deg": 0.0,
+      "95deg": 0.0,
+      "98.5deg": 0.0,
+      "102.5deg_stop": 2.9052
+    }
+  },
+  "meshes": {
+    "lid_pcb_holder.stl": {
+      "file": "lid_pcb_holder.stl",
+      "bytes": 2113984,
+      "vertices": 21135,
+      "faces": 42278,
+      "connected_components": 1,
+      "is_watertight": true,
+      "is_winding_consistent": true,
+      "is_volume": true,
+      "non_manifold_edges": 0,
+      "volume_mm3": 58776.53,
+      "bounds_min_mm": [
+        -55.5,
+        -55.5,
+        -3.6
+      ],
+      "bounds_max_mm": [
+        55.5,
+        62.65,
+        13.0
+      ],
+      "extents_mm": [
+        111.0,
+        118.15,
+        16.6
+      ],
+      "expected_extents_mm": [
+        111.0,
+        118.15,
+        16.6
+      ]
+    },
+    "lid_bezel_ring.stl": {
+      "file": "lid_bezel_ring.stl",
+      "bytes": 93884,
+      "vertices": 938,
+      "faces": 1876,
+      "connected_components": 1,
+      "is_watertight": true,
+      "is_winding_consistent": true,
+      "is_volume": true,
+      "non_manifold_edges": 0,
+      "volume_mm3": 1025.41,
+      "bounds_min_mm": [
+        -50.885,
+        -50.885,
+        0.0
+      ],
+      "bounds_max_mm": [
+        50.885,
+        50.885,
+        1.95
+      ],
+      "extents_mm": [
+        101.77,
+        101.77,
+        1.95
+      ],
+      "expected_extents_mm": [
+        101.8,
+        101.8,
+        1.95
+      ]
+    },
+    "base_ring_box.stl": {
+      "file": "base_ring_box.stl",
+      "bytes": 3080584,
+      "vertices": 30785,
+      "faces": 61610,
+      "connected_components": 1,
+      "is_watertight": true,
+      "is_winding_consistent": true,
+      "is_volume": true,
+      "non_manifold_edges": 0,
+      "volume_mm3": 140678.96,
+      "bounds_min_mm": [
+        -55.5,
+        -55.5,
+        0.0
+      ],
+      "bounds_max_mm": [
+        55.5,
+        61.1,
+        39.099
+      ],
+      "extents_mm": [
+        111.0,
+        116.6,
+        39.099
+      ],
+      "expected_extents_mm": [
+        111.0,
+        116.6,
+        39.1
+      ]
+    },
+    "bottom_cover.stl": {
+      "file": "bottom_cover.stl",
+      "bytes": 279084,
+      "vertices": 2784,
+      "faces": 5580,
+      "connected_components": 1,
+      "is_watertight": true,
+      "is_winding_consistent": true,
+      "is_volume": true,
+      "non_manifold_edges": 0,
+      "volume_mm3": 16255.62,
+      "bounds_min_mm": [
+        -51.0,
+        -50.988,
+        0.0
+      ],
+      "bounds_max_mm": [
+        51.0,
+        50.996,
+        2.0
+      ],
+      "extents_mm": [
+        102.0,
+        101.985,
+        2.0
+      ],
+      "expected_extents_mm": [
+        102.0,
+        102.0,
+        2.0
+      ]
+    }
+  }
+}
