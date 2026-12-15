@@ -1,0 +1,112 @@
+{
+  "kinematics": {
+    "cover_base_interference_mm3": 0.0,
+    "pcb_lid_interference_mm3": 0.0,
+    "hinge_sweep_mm3": {
+      "0deg": 0.0,
+      "30deg": 0.0,
+      "60deg": 0.0,
+      "90deg": 0.0,
+      "98.5deg": 0.0,
+      "102.5deg_stop": 2.9052
+    }
+  },
+  "meshes": {
+    "lid_pcb_holder.stl": {
+      "file": "lid_pcb_holder.stl",
+      "bytes": 636184,
+      "vertices": 6357,
+      "faces": 12722,
+      "connected_components": 1,
+      "is_watertight": true,
+      "is_winding_consistent": true,
+      "is_volume": true,
+      "non_manifold_edges": 0,
+      "volume_mm3": 46383.7,
+      "bounds_min_mm": [
+        -54.0,
+        -53.986,
+        -3.6
+      ],
+      "bounds_max_mm": [
+        54.0,
+        61.15,
+        10.0
+      ],
+      "extents_mm": [
+        108.0,
+        115.136,
+        13.6
+      ],
+      "expected_extents_mm": [
+        108.0,
+        115.15,
+        13.6
+      ]
+    },
+    "base_ring_box.stl": {
+      "file": "base_ring_box.stl",
+      "bytes": 2417684,
+      "vertices": 24156,
+      "faces": 48352,
+      "connected_components": 1,
+      "is_watertight": true,
+      "is_winding_consistent": true,
+      "is_volume": true,
+      "non_manifold_edges": 0,
+      "volume_mm3": 112658.09,
+      "bounds_min_mm": [
+        -54.0,
+        -53.994,
+        0.0
+      ],
+      "bounds_max_mm": [
+        54.0,
+        59.6,
+        35.599
+      ],
+      "extents_mm": [
+        108.0,
+        113.594,
+        35.599
+      ],
+      "expected_extents_mm": [
+        108.0,
+        113.6,
+        35.6
+      ]
+    },
+    "bottom_cover.stl": {
+      "file": "bottom_cover.stl",
+      "bytes": 279084,
+      "vertices": 2784,
+      "faces": 5580,
+      "connected_components": 1,
+      "is_watertight": true,
+      "is_winding_consistent": true,
+      "is_volume": true,
+      "non_manifold_edges": 0,
+      "volume_mm3": 16255.62,
+      "bounds_min_mm": [
+        -51.0,
+        -50.988,
+        0.0
+      ],
+      "bounds_max_mm": [
+        51.0,
+        50.996,
+        2.0
+      ],
+      "extents_mm": [
+        102.0,
+        101.985,
+        2.0
+      ],
+      "expected_extents_mm": [
+        102.0,
+        102.0,
+        2.0
+      ]
+    }
+  }
+}

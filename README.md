@@ -24,7 +24,8 @@ Projeto em Python que gera programaticamente uma placa de circuito impresso (PCB
 
 ```text
 .
-├── generate_star_map.py     # Ponto de entrada CLI completo
+├── generate_star_map.py     # Ponto de entrada CLI da PCB estelar
+├── generate_case_3d.py      # Ponto de entrada CLI da caixa musical e porta-anéis 3D
 ├── requirements.txt         # Dependências Python
 ├── star_map/
 │   ├── config.py            # Parâmetros astronômicos, geometria, LCSC BOM e textos
@@ -33,6 +34,11 @@ Projeto em Python que gera programaticamente uma placa de circuito impresso (PCB
 │   ├── kicad_writer.py      # Gerador S-expression KiCad 8 (.kicad_pcb)
 │   ├── jlcpcb_export.py     # DRC, Gerbers/Excellon (.zip), BOM.csv e CPL.csv (validado com kicad-cli)
 │   └── preview.py           # Renderização de preview_front.png e preview_back.png (2400×2400)
+├── case_3d/
+│   ├── config.py            # Parâmetros dimensionais da caixa 3D, dobradiça e folgas mecânicas
+│   ├── geometry.py          # Modelagem CadQuery/OpenCascade das 3 peças e checagem cinemática
+│   ├── validate.py          # Auditoria de malha (watertight, manifold, volume, bounding box)
+│   └── render.py            # Renderização offscreen VTK (preview_case_3d.png)
 └── output/
     ├── star_map.kicad_pcb   # Placa KiCad 8 pronta para inspeção
     ├── gerbers.zip          # Gerbers + furação Excellon (PTH/NPTH)
@@ -40,7 +46,13 @@ Projeto em Python que gera programaticamente uma placa de circuito impresso (PCB
     ├── CPL.csv              # Arquivo Pick & Place padrão JLCPCB (Bottom)
     ├── drc_report.json      # Relatório completo do kicad-cli pcb drc
     ├── preview_front.png    # Prévia artística da face frontal (ENIG + iluminação)
-    └── preview_back.png     # Prévia técnica da face traseira (visão espelhada direta)
+    ├── preview_back.png     # Prévia técnica da face traseira (visão espelhada direta)
+    └── 3d_case/
+        ├── lid_pcb_holder.stl   # Peça 1: Tampa superior porta-PCB com dobradiça e canal
+        ├── base_ring_box.stl    # Peça 2: Base porta-anéis com berço duplo e cavidade eletrônica
+        ├── bottom_cover.stl     # Peça 3: Tampa inferior de fechamento (4× M2)
+        ├── mesh_validation.json # Relatório de validação watertight/manifold (trimesh)
+        └── preview_case_3d.png  # Prévia 3D da caixa aberta, PCB encaixada e vista explodida
 ```
 
 ## Como Executar
@@ -100,3 +112,35 @@ Em seguida, execute novamente `python3 generate_star_map.py`.
    - **Tooling Holes:** Added by JLCPCB
 3. Envie `output/BOM.csv` e `output/CPL.csv`.
 4. Na etapa **Component Placements Preview** da JLCPCB, confira visualmente a orientação do conector USB-C (`J1`) voltado para a borda sul e dos LEDs *reverse-mount* (`D1..D18`) centralizados sobre os furos ópticos de `1.70 mm`.
+
+## Caixa Musical e Porta-Anéis 3D (`output/3d_case/`)
+
+O gerador paramétrico `generate_case_3d.py` modela em **CadQuery / OpenCascade** um gabinete cilíndrico de **Ø 108,0 mm** sob medida para alojar a PCB estelar circular (`Ø 100,0 × 1,6 mm`), dois anéis de compromisso e a eletrônica embarcada, validando as malhas STL com `trimesh` e renderizando `output/3d_case/preview_case_3d.png`.
+
+### Gerar os arquivos STL e a prévia 3D
+
+```bash
+python3 generate_case_3d.py
+```
+
+### Especificações das 3 Peças
+
+- **Peça 1 — `lid_pcb_holder.stl` (Tampa Superior):**
+  - Cilindro de `Ø 108,0 mm × 10,0 mm` com chanfro/fillet externo de `1,5 mm`.
+  - Rebaixo frontal de `Ø 100,5 mm × 1,8 mm` para encaixe nivelado da PCB e cavidade traseira de `Ø 92,0 mm × 4,5 mm` livre para os componentes SMD.
+  - Alívio do conector USB-C às 6h com canal interno de 2 fios até a dobradiça traseira (12h) e alojamento oculto para ímã de neodímio (`Ø 6,2 × 2,2 mm`).
+  - Dobradiça integrada para pino metálico/filamento de `2,0 mm` (furo `Ø 2,25 mm`) com batente angular limitado a `100°`.
+- **Peça 2 — `base_ring_box.stl` (Base Porta-Anéis):**
+  - Cilindro contínuo de `Ø 108,0 mm × 32,0 mm`.
+  - Berço superior a `6,0 mm` abaixo da borda superior (`z = 26,0 mm`) com duas fendas paralelas curvas (`22,6 × 4,1 × 12,0 mm`, já incluindo `0,6 mm` de folga para forração em veludo) espaçadas em `16,0 mm`.
+  - Cavidade eletrônica inferior de `Ø 96,0 mm × 18,0 mm` para alojar módulo MP3 `DY-SV17F`, bateria LiPo, módulos `TP4056 + MT3608`, alto-falante `Ø 28 mm` e sensor `Reed Switch` alinhado abaixo do ímã da tampa.
+  - Recorte traseiro USB-C (`9,2 × 3,4 mm`) alinhado aos trilhos do `TP4056` e grade acústica lateral hexagonal de 7 microfuros (`Ø 1,8 mm`).
+- **Peça 3 — `bottom_cover.stl` (Tampa do Fundo):**
+  - Disco de fechamento de `Ø 102,0 mm × 2,0 mm` com 4 furos escareados para microparafusos `M2`.
+
+### Fabricação via JLCPCB 3D Printing
+
+- Envie os 3 arquivos `.stl` da pasta `output/3d_case/` selecionando unidade em **mm**.
+- Processos recomendados: **SLA Resina** (acabamento liso e detalhado) ou **MJF Nylon (PA12)** (alta resistência mecânica na dobradiça).
+- Utilize um pino metálico ou segmento rígido de filamento `Ø 2,0 mm` na dobradiça traseira e 4 parafusos `M2` na tampa inferior.
+
