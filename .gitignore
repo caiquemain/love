@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+
+# Astronomical catalog & ephemeris caches (downloaded automatically at runtime)
+data/*.dat
+data/*.dat.gz
+data/*.bsp
+data/*.fab
+
+# Intermediate build artifacts
+output/gerbers_tmp/
+output/*.svg
+output/*.pos
+*.kicad_prl
+*.bak
+*-backups/

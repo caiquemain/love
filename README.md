@@ -1,1 +1,102 @@
-# love
+# Luminária Estelar PCB — Mapa Celeste de Aracaju (06/06/2026)
+
+Projeto em Python que gera programaticamente uma placa de circuito impresso (PCB) artística e funcional compatível com **KiCad 8** (`.kicad_pcb`) e pronta para fabricação e montagem **PCBA Single-Sided (Bottom)** na **JLCPCB**.
+
+## Visão Geral do Projeto
+
+- **Céu calculado com precisão astronômica (`skyfield`)**:
+  - **Local:** Aracaju, SE, Brasil (`Lat: -10.9255`, `Lon: -37.0519`, Elevação: `10 m`)
+  - **Data/Hora:** `2026-06-06T20:00:00-03:00` (UTC-3)
+  - **Catálogo & Constelações:** Hipparcos (`hip_main.dat`) + linhas oficiais do Stellarium (`constellationship.fab`) + efeméride JPL `de421.bsp`
+  - **Projeção:** Estereográfica azimutal centrada no zênite (`Alt = 90° → r = 0 mm`, `Alt = 0° → r = 46 mm`) em placa circular de **100 mm Ø**, orientada olhando para cima (`N` no topo, `L` à esquerda, `S` embaixo, `O` à direita)
+- **Face Frontal (`F.Cu` / `F.Mask` / `F.SilkS`) — Zero componentes soldados:**
+  - Acabamento pensado para **Soldermask Matte Black + ENIG (ouro de imersão)**
+  - Linhas das constelações visíveis em `0.25 mm` (`F.Cu + F.Mask`) e estrelas não-iluminadas proporcionais à magnitude aparente (`mag ≤ 4.8`, diâmetro de `0.40 mm` a `1.10 mm`)
+  - **18 estrelas mais brilhantes** (espaçamento mínimo `≥ 4.5 mm`) com furo óptico dourado de `1.70 mm` e anel ENIG de `2.24 mm`, iluminadas pela face traseira via LEDs *reverse-mount*
+  - Anel graduado frontal em `F.SilkS` (`94 mm` a `97 mm`) com pontos cardeais (`N, L, S, O`) e marcações de azimute a cada `5° / 15° / 30°`
+- **Face Traseira (`B.Cu` / `B.SilkS`) — Montagem SMT em um único lado:**
+  - Conector **USB-C 6 pinos (apenas alimentação)** na borda inferior (`x = 0, y = 46 mm`)
+  - Par de resistores pulldown **5.1 kΩ (0603)** em `CC1` e `CC2` para negociação padrão de **5V** em carregadores USB-C
+  - **18× LEDs SMD 1206 Reverse-Mount** branco quente / âmbar (`24-21UYC/S530-A3/TR8`, 589 nm) centralizados sobre os furos ópticos, cada um com resistor limitador **1 kΩ (0603)** (`~3 mA/LED`, consumo total `< 60 mA`)
+  - Roteamento planar em camada única (`B.Cu`, trilhas `0.30 mm`, clearance `≥ 0.20 mm`) e placa de serigrafia traseira em fonte monoespaçada (`DejaVu Sans Mono`)
+
+## Estrutura do Projeto
+
+```text
+.
+├── generate_star_map.py     # Ponto de entrada CLI completo
+├── requirements.txt         # Dependências Python
+├── star_map/
+│   ├── config.py            # Parâmetros astronômicos, geometria, LCSC BOM e textos
+│   ├── astronomy.py         # Download automático/cache, Skyfield, projeção e recorte F.Cu
+│   ├── router.py            # Posicionamento B.Cu e autorouter planar A* com fallback de jumper 0Ω
+│   ├── kicad_writer.py      # Gerador S-expression KiCad 8 (.kicad_pcb)
+│   ├── jlcpcb_export.py     # DRC, Gerbers/Excellon (.zip), BOM.csv e CPL.csv (validado com kicad-cli)
+│   └── preview.py           # Renderização de preview_front.png e preview_back.png (2400×2400)
+└── output/
+    ├── star_map.kicad_pcb   # Placa KiCad 8 pronta para inspeção
+    ├── gerbers.zip          # Gerbers + furação Excellon (PTH/NPTH)
+    ├── BOM.csv              # Lista de materiais padrão JLCPCB
+    ├── CPL.csv              # Arquivo Pick & Place padrão JLCPCB (Bottom)
+    ├── drc_report.json      # Relatório completo do kicad-cli pcb drc
+    ├── preview_front.png    # Prévia artística da face frontal (ENIG + iluminação)
+    └── preview_back.png     # Prévia técnica da face traseira (visão espelhada direta)
+```
+
+## Como Executar
+
+### 1. Pré-requisitos
+
+- **Python 3.10+**
+- **KiCad 8** (`kicad-cli` disponível no `PATH` para rodar DRC e exportar Gerbers/Excellon)
+
+```bash
+pip install -r requirements.txt
+```
+
+### 2. Gerar Prévias Rápidas ou Pacote Completo
+
+Para gerar tudo (cálculo astronômico, `.kicad_pcb`, `drc_report.json`, `gerbers.zip`, `BOM.csv`, `CPL.csv` e prévias PNG):
+
+```bash
+python3 generate_star_map.py
+```
+
+Para iterar rapidamente apenas nos visuais antes de gerar os arquivos de fabricação:
+
+```bash
+python3 generate_star_map.py --preview-only
+```
+
+### 3. Personalização Rápida
+
+Edite as constantes em `star_map/config.py` para ajustar coordenadas, data/horário ou o texto em código gravado no verso:
+
+- `LAT`, `LON`, `ELEVATION_M`, `DATETIME_ISO`, `CITY_LABEL`
+- `BACK_COORDS`, `BACK_TIMESTAMP`, `BACK_CODE`
+
+Em seguida, execute novamente `python3 generate_star_map.py`.
+
+## Lista de Materiais (BOM / LCSC)
+
+| Qtd | Designators | Descrição | Footprint | LCSC Part # |
+|---:|---|---|---|---:|
+| 1 | `J1` | Conector USB-C 6 Pinos Power (`TYPE-C-31-M-17`) | `USB_C_Receptacle_HRO_TYPE-C-31-M-17` | `C283540` |
+| 2 | `R1, R2` | Resistor 5.1 kΩ 1% 1/10W (CC1 / CC2 pulldown) | `0603` | `C23186` |
+| 18 | `D1..D18` | LED 1206 Reverse-Mount Âmbar 589 nm (`24-21UYC/S530-A3/TR8`) | `LED_1206_ReverseMount` | `C424133` |
+| 18 | `R3..R20` | Resistor 1 kΩ 1% 1/10W (limitador ~3 mA/LED) | `0603` | `C21190` |
+
+## Guia Rápido de Pedido na JLCPCB (PCBA)
+
+1. Envie `output/gerbers.zip` na página de cotação de PCB:
+   - **Layers:** `2`
+   - **Dimensions:** `100 mm × 100 mm` (circular)
+   - **PCB Thickness:** `1.6 mm`
+   - **PCB Color:** **Black** (ou **Matte Black** para maior contraste com o ouro)
+   - **Silkscreen:** **White**
+   - **Surface Finish:** **ENIG (Electroless Nickel Immersion Gold)**
+2. Ative **PCB Assembly (PCBA)**:
+   - **Assembly Side:** **Bottom Side** (montagem em um único lado)
+   - **Tooling Holes:** Added by JLCPCB
+3. Envie `output/BOM.csv` e `output/CPL.csv`.
+4. Na etapa **Component Placements Preview** da JLCPCB, confira visualmente a orientação do conector USB-C (`J1`) voltado para a borda sul e dos LEDs *reverse-mount* (`D1..D18`) centralizados sobre os furos ópticos de `1.70 mm`.
