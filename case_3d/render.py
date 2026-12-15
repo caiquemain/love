@@ -109,7 +109,7 @@ def _crop_pcb_texture(pcb_preview_png: Path) -> Optional[vtk.vtkTexture]:
 
 def _build_pcb_actors(pcb_preview_png: Path, transform: vtk.vtkTransform) -> list[vtk.vtkActor]:
     """Cria disco PCB invertido (F.Cu voltado para -Z, z_lid = 2.05..3.65 mm, N em -Y)."""
-    z_bot = config.BEZEL_SEAT_DEPTH + 0.05  # 2.05 mm
+    z_bot = config.PCB_ENTRY_DEPTH + 0.05  # 2.05 mm
     z_top = z_bot + config.PCB_THICKNESS     # 3.65 mm
     r = config.PCB_DIAM / 2.0
     n_seg = 128
@@ -306,22 +306,18 @@ def render_case_preview(
 ) -> None:
     """Renderiza painel 3D composto (preview_case_3d.png) com os 3 ângulos solicitados."""
     lid_stl = stl_dir / "lid_pcb_holder.stl"
-    bezel_stl = stl_dir / "lid_bezel_ring.stl"
     base_stl = stl_dir / "base_ring_box.stl"
     cover_stl = stl_dir / "bottom_cover.stl"
 
     col_base = (0.17, 0.20, 0.25)   # Ardósia / Nylon MJF PA12 grafite escuro
     col_lid = (0.21, 0.24, 0.30)    # Tampa superior grafite acetinado
-    col_bezel = (0.68, 0.56, 0.32)  # Aro/bezel interno dourado champanhe chanfrado
     col_cover = (0.15, 0.18, 0.23)  # Tampa do fundo
 
-    # Painel (b) — Hero Esquerda: Caixa aberta a 95° com PCB no teto + bezel 1.2 mm + pedestal dos anéis
+    # Painel (b) — Hero Esquerda: Caixa aberta a 95° com PCB presa pelas 4 travas snap-fit 0.6 mm + pedestal
     tf_open = _vtk_transform_open_lid(95.0)
-    tf_bezel_open = _vtk_transform_open_lid(95.0, z_local_offset=0.05)
     open_actors = [
         _load_stl_actor(base_stl, col_base, specular=0.32),
-        _load_stl_actor(lid_stl, col_lid, specular=0.34, transform=tf_open),
-        _load_stl_actor(bezel_stl, col_bezel, metallic=0.6, specular=0.55, transform=tf_bezel_open),
+        _load_stl_actor(lid_stl, col_lid, specular=0.36, transform=tf_open),
         _build_hinge_pin_actor(),
         *_build_pcb_actors(pcb_preview_png, tf_open),
     ]
@@ -354,20 +350,19 @@ def render_case_preview(
         light_mode="closed",
     )
 
-    # Painel (c) — Inferior Direito: Vista explodida interna (tampa do fundo, base, bezel, PCB e tampa astrolábio)
+    # Painel (c) — Inferior Direito: Vista explodida interna (tampa do fundo, base, PCB e tampa com snap-fit)
     expl_actors = [
         _load_stl_actor(cover_stl, col_cover, specular=0.34, transform=_vtk_translate_z(-30.0)),
         _load_stl_actor(base_stl, col_base, specular=0.32),
-        _load_stl_actor(bezel_stl, col_bezel, metallic=0.6, specular=0.55, transform=_vtk_translate_z(54.0)),
-        *_build_pcb_actors(pcb_preview_png, _vtk_translate_z(70.0)),
-        _load_stl_actor(lid_stl, col_lid, specular=0.34, transform=_vtk_translate_z(92.0)),
+        *_build_pcb_actors(pcb_preview_png, _vtk_translate_z(62.0)),
+        _load_stl_actor(lid_stl, col_lid, specular=0.36, transform=_vtk_translate_z(88.0)),
     ]
     img_expl = _render_panel(
         1060,
         655,
         expl_actors,
         cam_pos=(262.0, -222.0, -90.0),
-        focal_pt=(0.0, 0.0, 36.0),
+        focal_pt=(0.0, 0.0, 34.0),
         view_up=(0.0, 0.0, 1.0),
         view_angle=32.0,
         zoom=0.91,
@@ -401,12 +396,12 @@ def render_case_preview(
         fill=(228, 234, 244),
         font=font_title,
     )
-    draw.text((42, 96), "(b) ABERTA 95° — PCB ILUMINADA NO TETO, BEZEL 1.2 mm & PEDESTAL", fill=(224, 186, 98), font=font_sub)
+    draw.text((42, 96), "(b) ABERTA 95° — PCB NO TETO (4× SNAP-FIT 0.6 mm) & PEDESTAL", fill=(224, 186, 98), font=font_sub)
     draw.text((1338, 96), "(a) FECHADA — RELEVO ASTROLÁBIO & CORPO 16 FACETAS", fill=(224, 186, 98), font=font_sub)
-    draw.text((1338, 781), "(c) EXPLODIDA — TAMPA / PCB / BEZEL / CAVIDADE Ø96×18 mm", fill=(224, 186, 98), font=font_sub)
+    draw.text((1338, 781), "(c) EXPLODIDA — TAMPA SNAP-FIT / PCB / CAVIDADE Ø96×18 mm", fill=(224, 186, 98), font=font_sub)
     draw.text(
         (30, 1450),
-        "STLs Watertight: lid_pcb_holder.stl | lid_bezel_ring.stl | base_ring_box.stl | bottom_cover.stl  •  while(alive) { love(you); }",
+        "STLs Watertight (3 peças): lid_pcb_holder.stl | base_ring_box.stl | bottom_cover.stl  •  while(alive) { love(you); }",
         fill=(158, 170, 190),
         font=font_foot,
     )

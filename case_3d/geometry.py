@@ -512,26 +512,28 @@ def build_lid() -> cq.Workplane:
     )
     lid = lid.cut(pin_hole)
 
-    # 4. Sede do bezel interno (z=0.0..2.0 mm), rebaixo invertido da PCB (z=2.0..3.8 mm) e cavidade SMD (z=3.8..8.3 mm)
-    bezel_seat = (
-        cq.Workplane("XY")
-        .workplane(offset=-0.2)
-        .circle(config.BEZEL_SEAT_RADIUS)
-        .extrude(config.BEZEL_SEAT_DEPTH + 0.2)
-    )
-    lid = lid.cut(bezel_seat)
-
+    # 4. Boca chanfrada (z=0.0..0.85), cavidade da PCB invertida (z=0.0..3.8 mm) e cavidade SMD (z=3.8..8.3 mm)
     pcb_recess = (
         cq.Workplane("XY")
-        .workplane(offset=config.BEZEL_SEAT_DEPTH - 0.1)
+        .workplane(offset=-0.2)
         .circle(config.PCB_RECESS_RADIUS)
-        .extrude(config.PCB_RECESS_DEPTH + 0.1)
+        .extrude(config.PCB_ENTRY_DEPTH + config.PCB_RECESS_DEPTH + 0.2)
     )
     lid = lid.cut(pcb_recess)
 
+    entry_chamfer = (
+        cq.Workplane("XY")
+        .workplane(offset=-0.2)
+        .circle(config.PCB_RECESS_RADIUS + config.PCB_ENTRY_CHAMFER + 0.2)
+        .workplane(offset=config.PCB_ENTRY_CHAMFER + 0.2)
+        .circle(config.PCB_RECESS_RADIUS)
+        .loft(ruled=True)
+    )
+    lid = lid.cut(entry_chamfer)
+
     smd_cavity = (
         cq.Workplane("XY")
-        .workplane(offset=config.BEZEL_SEAT_DEPTH + config.PCB_RECESS_DEPTH - 0.1)
+        .workplane(offset=config.PCB_ENTRY_DEPTH + config.PCB_RECESS_DEPTH - 0.1)
         .circle(config.SMD_CAVITY_RADIUS)
         .extrude(config.SMD_CAVITY_DEPTH + 0.1)
     )
@@ -568,7 +570,7 @@ def build_lid() -> cq.Workplane:
     # 6. Alojamento oculto para ímã de neodímio Ø6.2 x 2.2 mm acima da borda 6h da PCB (oculto após montagem)
     magnet_pocket = (
         cq.Workplane("XY")
-        .workplane(offset=config.BEZEL_SEAT_DEPTH + config.PCB_RECESS_DEPTH - 0.1)
+        .workplane(offset=config.PCB_ENTRY_DEPTH + config.PCB_RECESS_DEPTH - 0.1)
         .center(config.MAGNET_X, config.MAGNET_Y)
         .circle(config.MAGNET_POCKET_DIAM / 2.0)
         .extrude(config.MAGNET_POCKET_DEPTH + 0.1)
@@ -588,51 +590,33 @@ def build_lid() -> cq.Workplane:
     )
     lid = lid.cut(lid_thumb)
 
-    # 8. Gravação em baixo-relevo (0.60 mm) do diagrama astronômico estilo astrolábio no topo da tampa
+    # 8. 4 travas snap-fit integrais na parede interna (saliência de 0.60 mm + chanfro de entrada)
+    r_crest = config.PCB_RECESS_RADIUS - config.SNAP_TAB_PROTRUSION  # 49.65 mm
+    r_entry = config.PCB_RECESS_RADIUS + 0.40
+    r_root = config.PCB_RECESS_RADIUS + 1.15
+    tab_profile = [
+        (r_root, config.SNAP_TAB_Z_START),
+        (r_entry, config.SNAP_TAB_Z_START),
+        (r_crest, config.SNAP_TAB_Z_RAMP_TOP),
+        (r_crest, config.SNAP_TAB_Z_LEDGE),
+        (config.PCB_RECESS_RADIUS + 0.05, config.SNAP_TAB_Z_LEDGE),
+        (r_root, config.SNAP_TAB_Z_LEDGE + 0.30),
+    ]
+    base_tab = (
+        cq.Workplane("XZ")
+        .polyline(tab_profile)
+        .close()
+        .revolve(config.SNAP_TAB_ARC_DEG, (0.0, 0.0, 0.0), (0.0, 1.0, 0.0))
+    )
+    for ang_deg in config.SNAP_TAB_ANGLES_DEG:
+        tab = base_tab.rotate((0.0, 0.0, 0.0), (0.0, 0.0, 1.0), ang_deg - 0.5 * config.SNAP_TAB_ARC_DEG)
+        lid = lid.union(tab)
+
+    # 9. Gravação em baixo-relevo (0.60 mm) do diagrama astronômico estilo astrolábio no topo da tampa
     for astro_batch in _build_astrolabe_engraving_batches():
         lid = cq.Workplane("XY").add(lid.val().cut(astro_batch))
 
     return lid
-
-
-def build_bezel() -> cq.Workplane:
-    """Peça 2 — Aro / Bezel Interno Chanfrado de Retenção da PCB (lid_bezel_ring.stl), z = 0..1.95 mm."""
-    # Revolução do perfil transversal no plano XZ em torno do eixo Z (lábio de 1.2 mm + chanfro 45°)
-    r_in = config.BEZEL_INNER_RADIUS       # 48.80 mm (cobre 1.2 mm da PCB Ø100 mm)
-    r_open = config.BEZEL_INNER_OPEN_RADIUS  # 49.90 mm (abertura chanfrada)
-    r_out = config.BEZEL_OUTER_RADIUS      # 50.90 mm (folga radial 0.20 mm na sede 51.10)
-    h = config.BEZEL_HEIGHT                # 1.95 mm
-    h_shelf_bot = h - config.BEZEL_SHELF_THICKNESS  # 1.35 mm
-
-    profile_pts = [
-        (r_open, 0.0),
-        (r_out - 0.25, 0.0),
-        (r_out, 0.25),
-        (r_out, h - 0.20),
-        (r_out - 0.20, h),
-        (r_in, h),
-        (r_in, h_shelf_bot),
-    ]
-    bezel = (
-        cq.Workplane("XZ")
-        .polyline(profile_pts)
-        .close()
-        .revolve(360.0, (0.0, 0.0, 0.0), (0.0, 1.0, 0.0))
-    )
-
-    # 4 pequenos alívios de colagem / encaixe na borda externa em 45°/135°/225°/315°
-    for ang_deg in (45.0, 135.0, 225.0, 315.0):
-        slot = (
-            cq.Workplane("XY")
-            .workplane(offset=-0.1)
-            .rect(1.0, 3.2)
-            .extrude(h + 0.2)
-            .translate((r_out, 0.0, 0.0))
-            .rotate((0.0, 0.0, 0.0), (0.0, 0.0, 1.0), ang_deg)
-        )
-        bezel = bezel.cut(slot)
-
-    return bezel
 
 
 def _ring_slot_cutter(x_center: float) -> cq.Workplane:
@@ -1020,52 +1004,49 @@ def rotate_lid(wp_in_lid_frame: cq.Workplane, angle_deg: float) -> cq.Workplane:
     )
 
 
-def verify_kinematics(lid: cq.Workplane, bezel: cq.Workplane, base: cq.Workplane, cover: cq.Workplane) -> dict:
-    """Verifica ausência de interferência no conjunto (tampa, bezel, PCB, base e tampa do fundo)."""
+def verify_kinematics(lid: cq.Workplane, base: cq.Workplane, cover: cq.Workplane) -> dict:
+    """Verifica ausência de interferência no conjunto (3 peças) e retenção das 4 travas snap-fit."""
     results: dict[str, object] = {}
 
-    for label, wp in (("lid", lid), ("bezel", bezel), ("base", base), ("cover", cover)):
+    for label, wp in (("lid", lid), ("base", base), ("cover", cover)):
         solids = wp.solids().vals()
         if len(solids) != 1:
             raise RuntimeError(f"Peça {label} gerou {len(solids)} sólidos (esperado: 1 único sólido contínuo).")
         if not solids[0].isValid():
             raise RuntimeError(f"B-Rep da peça {label} é inválido!")
 
-    # Bezel posicionado em z_lid = 0.05..2.00 mm (STL descansando em z=0..1.95 mm)
-    bezel_in_lid = bezel.translate((0.0, 0.0, 0.05))
-
     cover_base_inter = cover.intersect(base).val().Volume()
     results["cover_base_interference_mm3"] = round(float(cover_base_inter), 4)
     if cover_base_inter > 1e-3:
         raise RuntimeError(f"Colisão entre bottom_cover e base: {cover_base_inter:.4f} mm³")
 
-    bezel_lid_inter = bezel_in_lid.intersect(lid).val().Volume()
-    results["bezel_lid_interference_mm3"] = round(float(bezel_lid_inter), 4)
-    if bezel_lid_inter > 1e-3:
-        raise RuntimeError(f"Colisão entre bezel e tampa: {bezel_lid_inter:.4f} mm³")
-
-    # PCB virtual Ø100.0 x 1.6 mm encaixada em z_lid = 2.05..3.65 mm (F.Cu voltado para -Z)
+    # PCB virtual Ø100.0 x 1.6 mm encaixada atrás das travas snap-fit em z_lid = 2.05..3.65 mm
     pcb_disk = (
         cq.Workplane("XY")
-        .workplane(offset=config.BEZEL_SEAT_DEPTH + 0.05)
+        .workplane(offset=config.PCB_ENTRY_DEPTH + 0.05)
         .circle(config.PCB_DIAM / 2.0)
         .extrude(config.PCB_THICKNESS)
     )
     pcb_lid_inter = pcb_disk.intersect(lid).val().Volume()
     results["pcb_lid_interference_mm3"] = round(float(pcb_lid_inter), 4)
     if pcb_lid_inter > 1e-3:
-        raise RuntimeError(f"Colisão entre PCB Ø100 x 1.6 mm e rebaixo da tampa: {pcb_lid_inter:.4f} mm³")
+        raise RuntimeError(f"Colisão entre PCB Ø100 x 1.6 mm encaixada e cavidade da tampa: {pcb_lid_inter:.4f} mm³")
 
-    pcb_bezel_inter = pcb_disk.intersect(bezel_in_lid).val().Volume()
-    results["pcb_bezel_interference_mm3"] = round(float(pcb_bezel_inter), 4)
-    if pcb_bezel_inter > 1e-3:
-        raise RuntimeError(f"Colisão entre PCB Ø100 x 1.6 mm e bezel interno: {pcb_bezel_inter:.4f} mm³")
+    # Confirma interferência positiva de retenção (0.60 mm) na altura das cristas snap-fit (z = 1.60..1.90)
+    pcb_snap_zone = (
+        cq.Workplane("XY")
+        .workplane(offset=config.SNAP_TAB_Z_RAMP_TOP + 0.05)
+        .circle(config.PCB_DIAM / 2.0)
+        .extrude(config.SNAP_TAB_Z_LEDGE - config.SNAP_TAB_Z_RAMP_TOP - 0.10)
+    )
+    snap_overlap = pcb_snap_zone.intersect(lid).val().Volume()
+    results["snap_tab_retention_overlap_mm3"] = round(float(snap_overlap), 4)
+    if snap_overlap <= 0.5:
+        raise RuntimeError(f"Travas snap-fit não retêm a PCB Ø100 mm (overlap={snap_overlap:.4f} mm³)")
 
     sweep: dict[str, float] = {}
     for ang in (0.0, 30.0, 60.0, 90.0, 95.0, 98.5):
-        vol_lid = rotate_lid(lid, ang).intersect(base).val().Volume()
-        vol_bez = rotate_lid(bezel_in_lid, ang).intersect(base).val().Volume()
-        vol = vol_lid + vol_bez
+        vol = rotate_lid(lid, ang).intersect(base).val().Volume()
         sweep[f"{ang:g}deg"] = round(float(vol), 4)
         if vol > 1e-2:
             raise RuntimeError(f"Interferência na dobradiça em {ang}°: {vol:.4f} mm³")

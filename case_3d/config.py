@@ -50,14 +50,21 @@ CROWN_T2_CHAMFER: float = 0.5
 ASTROLABE_DEPTH: float = 0.60
 ASTROLABE_TEXT: str = "2026.06.06 • ARACAJU"
 
-# Rebaixo interno invertido da PCB (F.Cu voltada para baixo) + sede do aro/bezel
-BEZEL_SEAT_DIAM: float = 102.2
-BEZEL_SEAT_RADIUS: float = BEZEL_SEAT_DIAM / 2.0  # 51.10 mm
-BEZEL_SEAT_DEPTH: float = 2.0  # z_lid = 0.0..2.0
+# Rebaixo interno invertido da PCB (F.Cu voltada para baixo) com boca chanfrada e 4 travas snap-fit
+PCB_ENTRY_DEPTH: float = 2.0  # z_lid = 0.0..2.0 (PCB fica em z_lid = 2.05..3.65, face F.Cu em 2.05)
+PCB_ENTRY_CHAMFER: float = 0.85  # chanfro 45° na boca interna (z = 0.0..0.85)
 
 PCB_RECESS_DIAM: float = 100.5
 PCB_RECESS_RADIUS: float = PCB_RECESS_DIAM / 2.0  # 50.25 mm
-PCB_RECESS_DEPTH: float = 1.8  # z_lid = 2.0..3.8 (PCB em z_lid = 2.05..3.65, face F.Cu em 2.05)
+PCB_RECESS_DEPTH: float = 1.8  # z_lid = 2.0..3.8
+
+# 4 travas snap-fit integrais na parede interna da cavidade (45°, 135°, 225°, 315°)
+SNAP_TAB_ANGLES_DEG: tuple[float, ...] = (45.0, 135.0, 225.0, 315.0)
+SNAP_TAB_ARC_DEG: float = 8.8
+SNAP_TAB_PROTRUSION: float = 0.60  # crista em R = 49.65 mm (cobre 0.35 mm da borda da PCB Ø100 mm)
+SNAP_TAB_Z_START: float = 0.45
+SNAP_TAB_Z_RAMP_TOP: float = 1.55  # chanfro de entrada suave até a crista
+SNAP_TAB_Z_LEDGE: float = 1.95     # batente reto a 0.10 mm abaixo da face F.Cu (2.05 mm)
 
 # Cavidade interna acima dos componentes SMD traseiros (z_lid = 3.8..8.3 mm; teto sólido >= 4.1 mm)
 SMD_CAVITY_DIAM: float = 92.0
@@ -81,7 +88,7 @@ WIRE_CH_Z_MAX: float = 6.4
 MAGNET_POCKET_DIAM: float = 6.2
 MAGNET_POCKET_DEPTH: float = 2.2
 MAGNET_X: float = 0.0
-MAGNET_Y: float = -49.6  # z_lid = 3.8..6.0 (inserido antes da PCB; oculto pelo bezel)
+MAGNET_Y: float = -49.6  # z_lid = 3.8..6.0 (inserido antes da PCB)
 
 # Chanfro ergonômico frontal inferior da tampa (6h) alinhado ao thumb notch da base
 LID_THUMB_WIDTH: float = 19.0
@@ -90,20 +97,7 @@ LID_THUMB_Z_MAX: float = 3.0
 
 
 # =============================================================================
-# 3. Peça 2 — Aro / Bezel Interno Chanfrado de Retenção da PCB (lid_bezel_ring.stl)
-# =============================================================================
-BEZEL_OD: float = 101.8
-BEZEL_OUTER_RADIUS: float = BEZEL_OD / 2.0  # 50.90 mm (folga radial 0.20 mm na sede)
-PCB_RETENTION_LIP: float = 1.2
-BEZEL_ID: float = PCB_DIAM - 2.0 * PCB_RETENTION_LIP  # 97.60 mm (sobrepõe 1.2 mm na borda PCB)
-BEZEL_INNER_RADIUS: float = BEZEL_ID / 2.0  # 48.80 mm
-BEZEL_HEIGHT: float = 1.95  # encaixa em z_lid = 0.05..2.00 mm (STL apoiado em z = 0..1.95)
-BEZEL_SHELF_THICKNESS: float = 0.60  # apoio plano na borda da PCB
-BEZEL_INNER_OPEN_RADIUS: float = 49.90  # chanfro joalheiro interno de 48.80 -> 49.90 mm
-
-
-# =============================================================================
-# 4. Dobradiça Traseira Integrada (+Y / 12 horas) com Batente em 100°
+# 3. Dobradiça Traseira Integrada (+Y / 12 horas) com Batente em 100°
 # =============================================================================
 HINGE_Y_PIN: float = 57.5
 HINGE_Z_PIN_GLOBAL: float = 35.5  # igual a BASE_HEIGHT
@@ -118,7 +112,7 @@ BASE_STOP_SPANS_X: tuple[tuple[float, float], ...] = ((-8.8, -2.6), (2.6, 8.8))
 
 
 # =============================================================================
-# 5. Peça 3 — Base Porta-Anéis com Pedestal Elevado e Inscrição (base_ring_box.stl)
+# 4. Peça 2 — Base Porta-Anéis com Pedestal Elevado e Inscrição (base_ring_box.stl)
 # =============================================================================
 BASE_HEIGHT: float = 35.5  # global z = 0..35.5 mm
 
@@ -209,7 +203,7 @@ SPEAKER_RING_Z_MIN: float = 14.0
 
 
 # =============================================================================
-# 6. Peça 4 — Tampa do Fundo (bottom_cover.stl)
+# 5. Peça 3 — Tampa do Fundo (bottom_cover.stl)
 # =============================================================================
 COVER_DIAM: float = 102.0
 COVER_RADIUS: float = COVER_DIAM / 2.0  # 51.0 mm
