@@ -76,18 +76,12 @@ def _emit_front_aesthetics(lines: list[str], sky: SkyData) -> None:
         f'(stroke (width 0.100) (type solid)) (fill none) (layer "Edge.Cuts") (uuid "{_uuid("edge_cuts")}"))'
     )
 
-    # 2. Círculo do horizonte (92 mm Ø, r=46 mm) em F.Cu + F.Mask com abertura no Sul (170°..190°)
-    # evitando colisão com os furos ovais inferiores de blindagem do conector USB-C.
+    # 2. Círculo completo do horizonte (92 mm Ø, r=46 mm) em F.Cu + F.Mask (conector USB-C 100% SMD)
     for layer in ("F.Cu", "F.Mask"):
-        _gr_arc_az(
-            lines,
-            radius_mm=config.SKY_RADIUS_MM,
-            az_start=190.0,
-            az_mid=0.0,
-            az_end=170.0,
-            width=config.HORIZON_RING_WIDTH_MM,
-            layer=layer,
-            seed=f"horizon_{layer}",
+        lines.append(
+            f'  (gr_circle (center {cx:.4f} {cy:.4f}) (end {cx + config.SKY_RADIUS_MM:.4f} {cy:.4f}) '
+            f'(stroke (width {config.HORIZON_RING_WIDTH_MM:.3f}) (type solid)) (fill none) (layer "{layer}") '
+            f'(uuid "{_uuid(f"horizon_{layer}")}"))'
         )
 
     # 3. Linhas de constelações expostas em ouro ENIG (0.25 mm em F.Cu + F.Mask)
@@ -216,22 +210,16 @@ def _emit_footprint(lines: list[str], comp: PlacedComponent, nets: dict[str, int
     bare_fp = comp.part.footprint_kicad.split(":")[-1]
     kx, ky = _kb(comp.x_mm, comp.y_mm)
 
-    # Converte deslocamento do designador no plano da placa para coordenada local do footprint
-    rad = math.radians(comp.rot_deg)
-    c, s = math.cos(rad), math.sin(rad)
-    ref_lx = comp.ref_x_offset * c - comp.ref_y_offset * s
-    ref_ly = comp.ref_x_offset * s + comp.ref_y_offset * c
-
     lines.append(f'  (footprint "{bare_fp}"')
     lines.append(f'    (layer "{comp.layer}")')
     lines.append(f'    (uuid "{_uuid(f"fp_{comp.designator}")}")')
     lines.append(f'    (at {kx:.4f} {ky:.4f} {comp.rot_deg:.2f})')
     lines.append('    (attr smd)')
 
-    # Propriedades KiCad 8
+    # Propriedades KiCad 8: Reference oculto em B.Fab (mantém B.SilkS 100% limpa; preservado em BOM/CPL)
     lines.append(
-        f'    (property "Reference" "{comp.designator}" (at {ref_lx:.4f} {ref_ly:.4f} 0) '
-        f'(layer "B.SilkS") (uuid "{_uuid(f"ref_{comp.designator}")}")\n'
+        f'    (property "Reference" "{comp.designator}" (at 0 0 0) '
+        f'(layer "B.Fab") (hide yes) (uuid "{_uuid(f"ref_{comp.designator}")}")\n'
         f'      (effects (font (size 0.82 0.82) (thickness 0.15)) (justify mirror))\n'
         f'    )'
     )
@@ -256,15 +244,13 @@ def _emit_footprint(lines: list[str], comp: PlacedComponent, nets: dict[str, int
 
     # Courtyard e serigrafia de corpo sem tocar abertura de máscara (evita silk_over_copper)
     if comp.designator == "J1":
-        _fp_rect(lines, -5.32, -3.50, 5.32, 4.30, 0.05, "B.CrtYd", f"cy_{comp.designator}")
-        # Contorno de corpo seguro para o conector USB-C
-        _fp_line(lines, -5.20, -2.40, -5.20, 4.25, 0.15, "B.SilkS", f"j1_s1")
-        _fp_line(lines, 5.20, -2.40, 5.20, 4.25, 0.15, "B.SilkS", f"j1_s2")
-        _fp_line(lines, -5.20, 4.25, -3.55, 4.25, 0.15, "B.SilkS", f"j1_s3")
-        _fp_line(lines, 5.20, 4.25, 3.55, 4.25, 0.15, "B.SilkS", f"j1_s4")
-        _fp_line(lines, -5.20, -2.40, -3.55, -2.40, 0.15, "B.SilkS", f"j1_s5")
-        _fp_line(lines, 5.20, -2.40, 3.55, -2.40, 0.15, "B.SilkS", f"j1_s6")
-        _fp_rect(lines, -4.60, -3.40, 4.60, 3.90, 0.10, "B.Fab", f"j1_fab")
+        _fp_rect(lines, -6.65, -4.70, 6.65, 2.75, 0.05, "B.CrtYd", f"cy_{comp.designator}")
+        # Contorno mínimo B.SilkS longe dos 10 pads SMD e dentro da borda circular Edge.Cuts
+        _fp_line(lines, -4.65, -0.80, -4.65, 0.95, 0.15, "B.SilkS", "j1_s1")
+        _fp_line(lines, 4.65, -0.80, 4.65, 0.95, 0.15, "B.SilkS", "j1_s2")
+        _fp_line(lines, -4.05, 2.75, -3.45, 2.75, 0.15, "B.SilkS", "j1_s3")
+        _fp_line(lines, 3.45, 2.75, 4.05, 2.75, 0.15, "B.SilkS", "j1_s4")
+        _fp_rect(lines, -4.50, -4.625, 4.50, 2.206, 0.10, "B.Fab", "j1_fab")
     elif bare_fp.startswith("LED_1206"):
         hw, hh = comp.courtyard_w / 2.0, comp.courtyard_h / 2.0
         _fp_rect(lines, -hw, -hh, hw, hh, 0.05, "B.CrtYd", f"cy_{comp.designator}")
@@ -356,6 +342,22 @@ def _emit_back_silkscreen_plaque(lines: list[str], layout: BoardLayout) -> None:
     )
 
 
+def _emit_back_keepout_zone(lines: list[str], layout: BoardLayout) -> None:
+    """Zona keepout em B.Cu protegendo a área da serigrafia traseira contra passagem de trilhas."""
+    kx0, ky0 = _kb(layout.plaque.cx - layout.plaque.width / 2.0, layout.plaque.cy - layout.plaque.height / 2.0)
+    kx1, ky1 = _kb(layout.plaque.cx + layout.plaque.width / 2.0, layout.plaque.cy + layout.plaque.height / 2.0)
+    lines.append(
+        f'  (zone (net 0) (net_name "") (layer "B.Cu") (uuid "{_uuid("plaque_keepout")}")\n'
+        f'    (hatch edge 0.5)\n'
+        f'    (connect_pads (clearance 0))\n'
+        f'    (min_thickness 0.25)\n'
+        f'    (keepout (tracks not_allowed) (vias not_allowed) (pads allowed) (copperpour not_allowed) (footprints allowed))\n'
+        f'    (fill (thermal_gap 0.5) (thermal_bridge_width 0.5))\n'
+        f'    (polygon (pts (xy {kx0:.4f} {ky0:.4f}) (xy {kx1:.4f} {ky0:.4f}) (xy {kx1:.4f} {ky1:.4f}) (xy {kx0:.4f} {ky1:.4f})))\n'
+        f'  )'
+    )
+
+
 def _emit_tracks(lines: list[str], layout: BoardLayout) -> None:
     for idx, seg in enumerate(layout.tracks):
         kx1, ky1 = _kb(seg.x1, seg.y1)
@@ -419,6 +421,7 @@ def write_kicad_pcb(sky: SkyData, layout: BoardLayout, out_path: Path) -> None:
     _emit_front_aesthetics(lines, sky)
     for comp in layout.components:
         _emit_footprint(lines, comp, layout.nets)
+    _emit_back_keepout_zone(lines, layout)
     _emit_tracks(lines, layout)
     _emit_back_silkscreen_plaque(lines, layout)
 

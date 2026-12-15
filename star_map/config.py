@@ -76,19 +76,14 @@ LED_GOLD_RING_DIAM_MM: float = 2.24
 # 4. Conector USB-C, Roteamento (B.Cu) e Regras DRC
 # =============================================================================
 USBC_X: float = 0.0
-USBC_Y: float = 46.0  # Borda inferior em coordenadas locais (Y para baixo = Sul)
+USBC_Y: float = 45.375  # Borda frontal em local_y=-4.625 -> rot 180° => board_y=50.000 mm (Edge.Cuts Ø100 mm)
 
 TRACE_WIDTH_MM: float = 0.30
 MIN_CLEARANCE_MM: float = 0.20
 TARGET_ROUTE_CLEARANCE_MM: float = 0.24  # Folga alvo no autorouter (> 0.20 mm DRC)
 
-# Keepout ao redor dos 4 furos ovais de blindagem do USB-C (±4.32, 43.0) e (±4.32, 46.8)
-USBC_SHIELD_SLOTS_LOCAL: tuple[tuple[float, float], ...] = (
-    (-4.32, 43.0),
-    (4.32, 43.0),
-    (-4.32, 46.8),
-    (4.32, 46.8),
-)
+# Conector 100% SMD (zero furos passantes ou NPTH atravessando para a face frontal)
+USBC_SHIELD_SLOTS_LOCAL: tuple[tuple[float, float], ...] = ()
 
 
 # =============================================================================
@@ -112,10 +107,10 @@ class PartSpec:
 
 
 PART_USBC = PartSpec(
-    comment="TYPE-C-31-M-17 (6P Power)",
-    footprint_bom="USB_C_Receptacle_HRO_TYPE-C-31-M-17",
-    footprint_kicad="Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-17",
-    lcsc="C283540",
+    comment="TYPE-C 6P QT073 (6P Power Full-SMD)",
+    footprint_bom="USB-C-SMD_TYPE-C-6P-QT073",
+    footprint_kicad="StarMap_Custom:USB-C-SMD_TYPE-C-6P-QT073",
+    lcsc="C2681548",
     cpl_rotation_offset=0.0,
 )
 

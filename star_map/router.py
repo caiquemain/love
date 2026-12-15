@@ -90,20 +90,20 @@ def kicad_local_to_board(
 
 
 def _build_usbc_component() -> PlacedComponent:
-    """Conector USB-C 6 pinos (C283540 / HRO TYPE-C-31-M-17) montado na face traseira (B.Cu)."""
+    """Conector USB-C 6 pinos 100% SMD (C2681548 / SHOU HAN TYPE-C 6P QT073) na face B.Cu."""
     fp_x, fp_y, fp_rot = config.USBC_X, config.USBC_Y, 180.0
-    # Coordenadas locais após espelho F.Cu -> B.Cu (py -> -py) e rotação 180° (boca para +Y)
+    # Coordenadas locais após espelho F.Cu -> B.Cu (py -> -py) e rotação 180° (boca em board_y = 50.000 mm)
     raw_pads = [
-        ("B12", "GND", -2.75, 3.18, 0.90, 1.60, "roundrect", "smd", 0.0, 0.0, ("B.Cu", "B.Mask", "B.Paste")),
-        ("B9", "+5V", -1.52, 3.18, 0.80, 1.60, "roundrect", "smd", 0.0, 0.0, ("B.Cu", "B.Mask", "B.Paste")),
-        ("A5", "CC1", -0.50, 3.18, 0.70, 1.60, "roundrect", "smd", 0.0, 0.0, ("B.Cu", "B.Mask", "B.Paste")),
-        ("B5", "CC2", 0.50, 3.18, 0.70, 1.60, "roundrect", "smd", 0.0, 0.0, ("B.Cu", "B.Mask", "B.Paste")),
-        ("A9", "+5V", 1.52, 3.18, 0.80, 1.60, "roundrect", "smd", 0.0, 0.0, ("B.Cu", "B.Mask", "B.Paste")),
-        ("A12", "GND", 2.75, 3.18, 0.90, 1.60, "roundrect", "smd", 0.0, 0.0, ("B.Cu", "B.Mask", "B.Paste")),
-        ("SH", "GND", -4.32, 3.00, 1.00, 1.70, "oval", "thru_hole", 0.50, 1.20, ("*.Cu", "*.Mask")),
-        ("SH", "GND", -4.32, -0.80, 1.00, 1.70, "oval", "thru_hole", 0.50, 1.20, ("*.Cu", "*.Mask")),
-        ("SH", "GND", 4.32, 3.00, 1.00, 1.70, "oval", "thru_hole", 0.50, 1.20, ("*.Cu", "*.Mask")),
-        ("SH", "GND", 4.32, -0.80, 1.00, 1.70, "oval", "thru_hole", 0.50, 1.20, ("*.Cu", "*.Mask")),
+        ("B12", "GND", -2.750, 1.825, 0.90, 1.30, "roundrect", "smd", 0.0, 0.0, ("B.Cu", "B.Mask", "B.Paste")),
+        ("B9", "+5V", -1.520, 1.825, 0.80, 1.30, "roundrect", "smd", 0.0, 0.0, ("B.Cu", "B.Mask", "B.Paste")),
+        ("A5", "CC1", -0.500, 1.825, 0.70, 1.30, "roundrect", "smd", 0.0, 0.0, ("B.Cu", "B.Mask", "B.Paste")),
+        ("B5", "CC2", 0.500, 1.825, 0.70, 1.30, "roundrect", "smd", 0.0, 0.0, ("B.Cu", "B.Mask", "B.Paste")),
+        ("A9", "+5V", 1.520, 1.825, 0.80, 1.30, "roundrect", "smd", 0.0, 0.0, ("B.Cu", "B.Mask", "B.Paste")),
+        ("A12", "GND", 2.750, 1.825, 0.90, 1.30, "roundrect", "smd", 0.0, 0.0, ("B.Cu", "B.Mask", "B.Paste")),
+        ("SH", "GND", 5.269, 1.775, 2.20, 1.00, "roundrect", "smd", 0.0, 0.0, ("B.Cu", "B.Mask", "B.Paste")),
+        ("SH", "GND", -5.269, 1.775, 2.20, 1.00, "roundrect", "smd", 0.0, 0.0, ("B.Cu", "B.Mask", "B.Paste")),
+        ("SH", "GND", 5.320, -1.825, 2.00, 1.40, "roundrect", "smd", 0.0, 0.0, ("B.Cu", "B.Mask", "B.Paste")),
+        ("SH", "GND", -5.320, -1.825, 2.00, 1.40, "roundrect", "smd", 0.0, 0.0, ("B.Cu", "B.Mask", "B.Paste")),
     ]
     pads: list[PadDef] = []
     for name, net, lx, ly, sx, sy, shape, ptype, dx, dy, layers in raw_pads:
@@ -129,16 +129,16 @@ def _build_usbc_component() -> PlacedComponent:
     return PlacedComponent(
         designator="J1",
         part=config.PART_USBC,
-        value="TYPE-C-31-M-17",
+        value="TYPE-C 6P QT073",
         x_mm=fp_x,
         y_mm=fp_y,
         rot_deg=fp_rot,
         layer="B.Cu",
-        courtyard_w=10.64,
-        courtyard_h=8.38,
+        courtyard_w=13.30,
+        courtyard_h=7.40,
         pads=pads,
-        ref_x_offset=0.0,
-        ref_y_offset=-5.15,
+        ref_x_offset=-6.45,
+        ref_y_offset=0.20,
     )
 
 
@@ -289,7 +289,7 @@ def _boxes_overlap(
 def select_back_plaque_box(led_stars: list[StarRecord]) -> PlaqueBox:
     """Encontra automaticamente uma faixa retangular livre de LEDs para o bloco de texto no verso."""
     plaque_w = 56.0
-    plaque_h = 8.4
+    plaque_h = 9.4
     best_box: Optional[PlaqueBox] = None
     best_clearance = -1.0
 
@@ -311,8 +311,8 @@ def select_back_plaque_box(led_stars: list[StarRecord]) -> PlaqueBox:
             best_clearance = min_dist
             best_box = PlaqueBox(cx=0.0, cy=float(cy), width=actual_w, height=plaque_h)
 
-    if best_box is None or best_clearance < 2.2:
-        return PlaqueBox(cx=0.0, cy=-19.5, width=52.0, height=8.2)
+    if best_box is None or best_clearance < 2.0:
+        return PlaqueBox(cx=0.0, cy=-19.5, width=56.0, height=9.4)
     return best_box
 
 
@@ -407,7 +407,7 @@ def _place_leds_and_resistors(
 
                 if math.hypot(rx, ry) > 44.8:
                     continue
-                if _point_in_plaque(rx, ry, plaque, margin=1.1):
+                if _point_in_plaque(rx, ry, plaque, margin=1.25):
                     continue
 
                 for r_rot in (
@@ -428,7 +428,7 @@ def _place_leds_and_resistors(
                     )
                     if any(math.hypot(p.board_x, p.board_y) > 45.6 for p in cand.pads):
                         continue
-                    if any(_point_in_plaque(p.board_x, p.board_y, plaque, margin=0.6) for p in cand.pads):
+                    if any(_point_in_plaque(p.board_x, p.board_y, plaque, margin=0.95) for p in cand.pads):
                         continue
 
                     collides = False
@@ -545,15 +545,17 @@ class SingleLayerGridRouter:
         # Mantém trilhas dentro de r <= 47.4 mm (folga >= 2.4 mm da borda Edge.Cuts = 50 mm)
         self.grid[rr > 47.4] = -1
 
-        body_mask = (np.abs(xx) <= 5.2) & (yy >= 46.2)
+        body_mask = (np.abs(xx) <= 6.6) & (yy >= 45.8)
         self.grid[body_mask] = -1
 
         self.cost_bias_base = np.zeros((self.n, self.n), dtype=np.float32)
+        keepout_margin = self.trace_width / 2.0 + 0.35
         plaque_mask = (
-            (np.abs(xx - self.plaque.cx) <= self.plaque.width / 2.0 + 0.6)
-            & (np.abs(yy - self.plaque.cy) <= self.plaque.height / 2.0 + 0.6)
+            (np.abs(xx - self.plaque.cx) <= (self.plaque.width / 2.0 + keepout_margin))
+            & (np.abs(yy - self.plaque.cy) <= (self.plaque.height / 2.0 + keepout_margin))
         )
-        self.cost_bias_base[plaque_mask] = 0.20
+        # Zona de exclusão rígida: nenhuma trilha (+5V, GND, etc.) atravessa a área do texto no verso
+        self.grid[plaque_mask] = -1
 
     def _stamp_segment(self, x1: float, y1: float, x2: float, y2: float, net_id: int, radius: float) -> None:
         min_x = min(x1, x2) - radius
@@ -737,39 +739,41 @@ def _build_usbc_harness_tracks(j1: PlacedComponent, r1: PlacedComponent, r2: Pla
     b9 = p_map["B9"][0]
     b5 = p_map["B5"][0]
     a5 = p_map["A5"][0]
-    sh_pads = sorted(p_map["SH"], key=lambda p: (p.board_x, p.board_y))
-    sh_tl, sh_bl, sh_tr, sh_br = sh_pads
+    sh_left = sorted([p for p in p_map["SH"] if p.board_x < 0], key=lambda p: p.board_y)
+    sh_right = sorted([p for p in p_map["SH"] if p.board_x > 0], key=lambda p: p.board_y)
+    sh_tl, sh_bl = sh_left
+    sh_tr, sh_br = sh_right
 
     r1_cc, r1_gnd = r1.pads[0], r1.pads[1]
     r2_cc, r2_gnd = r2.pads[0], r2.pads[1]
 
     return [
-        # Ponte +5V sob o corpo do USB-C (y = 44.60 mm) e saída pela esquerda (-2.50, 36.20)
-        TrackSegment(a9.board_x, a9.board_y, a9.board_x, 44.60, w, "+5V"),
-        TrackSegment(a9.board_x, 44.60, b9.board_x, 44.60, w, "+5V"),
-        TrackSegment(b9.board_x, 44.60, b9.board_x, b9.board_y, w, "+5V"),
-        TrackSegment(a9.board_x, a9.board_y, a9.board_x, 41.20, w, "+5V"),
-        TrackSegment(a9.board_x, 41.20, -2.50, 40.22, w, "+5V"),
-        TrackSegment(-2.50, 40.22, -2.50, 36.20, w, "+5V"),
+        # Ponte +5V sob o corpo do USB-C SMD (y = 45.10 mm) e saída pela esquerda (-2.50, 36.60)
+        TrackSegment(a9.board_x, a9.board_y, a9.board_x, 45.10, w, "+5V"),
+        TrackSegment(a9.board_x, 45.10, b9.board_x, 45.10, w, "+5V"),
+        TrackSegment(b9.board_x, 45.10, b9.board_x, b9.board_y, w, "+5V"),
+        TrackSegment(a9.board_x, a9.board_y, a9.board_x, 41.60, w, "+5V"),
+        TrackSegment(a9.board_x, 41.60, -2.50, 40.62, w, "+5V"),
+        TrackSegment(-2.50, 40.62, -2.50, 36.60, w, "+5V"),
 
-        # Ponte GND sob o corpo do USB-C (y = 45.80 mm) + 4 abas + saída pela direita (2.75, 36.20)
-        TrackSegment(a12.board_x, a12.board_y, a12.board_x, 45.80, w, "GND"),
-        TrackSegment(a12.board_x, 45.80, b12.board_x, 45.80, w, "GND"),
-        TrackSegment(b12.board_x, 45.80, b12.board_x, b12.board_y, w, "GND"),
+        # Ponte GND sob o corpo do USB-C (y = 46.30 mm) + 4 pads SMD de blindagem
+        TrackSegment(a12.board_x, a12.board_y, a12.board_x, 46.30, w, "GND"),
+        TrackSegment(a12.board_x, 46.30, b12.board_x, 46.30, w, "GND"),
+        TrackSegment(b12.board_x, 46.30, b12.board_x, b12.board_y, w, "GND"),
         TrackSegment(sh_tl.board_x, sh_tl.board_y, sh_bl.board_x, sh_bl.board_y, w, "GND"),
         TrackSegment(sh_bl.board_x, sh_bl.board_y, a12.board_x, sh_bl.board_y, w, "GND"),
-        TrackSegment(a12.board_x, sh_bl.board_y, a12.board_x, 45.80, w, "GND"),
+        TrackSegment(a12.board_x, sh_bl.board_y, a12.board_x, 46.30, w, "GND"),
         TrackSegment(sh_tr.board_x, sh_tr.board_y, sh_br.board_x, sh_br.board_y, w, "GND"),
         TrackSegment(sh_br.board_x, sh_br.board_y, b12.board_x, sh_br.board_y, w, "GND"),
-        TrackSegment(b12.board_x, sh_br.board_y, b12.board_x, 45.80, w, "GND"),
+        TrackSegment(b12.board_x, sh_br.board_y, b12.board_x, 46.30, w, "GND"),
 
         # CC2 -> R1.1 e CC1 -> R2.1
-        TrackSegment(b5.board_x, b5.board_y, b5.board_x, 41.00, w, "CC2"),
-        TrackSegment(b5.board_x, 41.00, r1_cc.board_x, 40.45, w, "CC2"),
-        TrackSegment(r1_cc.board_x, 40.45, r1_cc.board_x, r1_cc.board_y, w, "CC2"),
-        TrackSegment(a5.board_x, a5.board_y, a5.board_x, 41.00, w, "CC1"),
-        TrackSegment(a5.board_x, 41.00, r2_cc.board_x, 40.45, w, "CC1"),
-        TrackSegment(r2_cc.board_x, 40.45, r2_cc.board_x, r2_cc.board_y, w, "CC1"),
+        TrackSegment(b5.board_x, b5.board_y, b5.board_x, 41.40, w, "CC2"),
+        TrackSegment(b5.board_x, 41.40, r1_cc.board_x, 40.85, w, "CC2"),
+        TrackSegment(r1_cc.board_x, 40.85, r1_cc.board_x, r1_cc.board_y, w, "CC2"),
+        TrackSegment(a5.board_x, a5.board_y, a5.board_x, 41.40, w, "CC1"),
+        TrackSegment(a5.board_x, 41.40, r2_cc.board_x, 40.85, w, "CC1"),
+        TrackSegment(r2_cc.board_x, 40.85, r2_cc.board_x, r2_cc.board_y, w, "CC1"),
 
         # R1.2 & R2.2 -> GND conectados diretamente ao barramento GND do USB-C
         TrackSegment(r1_gnd.board_x, r1_gnd.board_y, r2_gnd.board_x, r2_gnd.board_y, w, "GND"),
@@ -917,8 +921,8 @@ def _try_route_all(
 
         return True
 
-    seed_5v = [(-2.50, 36.20)]
-    seed_gnd = [(2.75, 37.975), (-1.05, 37.975), (-4.32, 43.0), (4.32, 43.0)]
+    seed_5v = [(-2.50, 36.60)]
+    seed_gnd = [(2.75, 38.375), (-1.05, 38.375), (-5.269, 43.60), (5.269, 43.60)]
 
     if order_mode == "5v_first":
         if not route_tree("+5V", seed_5v, prefer_outer=False):
@@ -1154,17 +1158,59 @@ def _assign_clean_reference_positions(components: list[PlacedComponent], plaque:
         placed_refs.append((comp.x_mm + best[0], comp.y_mm + best[1]))
 
 
+def _segment_intersects_box(
+    x1: float, y1: float, x2: float, y2: float,
+    xmin: float, xmax: float, ymin: float, ymax: float,
+) -> bool:
+    """Teste exato de Liang-Barsky para interseção segmento-retângulo."""
+    dx = x2 - x1
+    dy = y2 - y1
+    t0, t1 = 0.0, 1.0
+    for p, q in ((-dx, x1 - xmin), (dx, xmax - x1), (-dy, y1 - ymin), (dy, ymax - y1)):
+        if abs(p) < 1e-12:
+            if q < 0.0:
+                return False
+        else:
+            r = q / p
+            if p < 0.0:
+                if r > t1:
+                    return False
+                if r > t0:
+                    t0 = r
+            else:
+                if r < t0:
+                    return False
+                if r < t1:
+                    t1 = r
+    return t0 <= t1
+
+
 def route_board(sky: SkyData) -> BoardLayout:
     """Posiciona componentes na face traseira (B.Cu) e executa roteamento completo."""
     plaque = select_back_plaque_box(sky.led_stars)
     j1 = _build_usbc_component()
-    r1 = _build_resistor_0603("R1", config.PART_RES_CC, "5.1k", -1.05, 38.80, 90.0, "CC2", "GND")
-    r2 = _build_resistor_0603("R2", config.PART_RES_CC, "5.1k", 1.05, 38.80, 90.0, "CC1", "GND")
+    r1 = _build_resistor_0603("R1", config.PART_RES_CC, "5.1k", -1.05, 39.20, 90.0, "CC2", "GND")
+    r2 = _build_resistor_0603("R2", config.PART_RES_CC, "5.1k", 1.05, 39.20, 90.0, "CC1", "GND")
 
     components = _place_leds_and_resistors(sky, j1, r1, r2, plaque)
     harness = _build_usbc_harness_tracks(j1, r1, r2)
     components, tracks, jumpers = _route_with_jumper_fallback(components, plaque, harness)
     _assign_clean_reference_positions(components, plaque)
+
+    xmin = plaque.cx - plaque.width / 2.0
+    xmax = plaque.cx + plaque.width / 2.0
+    ymin = plaque.cy - plaque.height / 2.0
+    ymax = plaque.cy + plaque.height / 2.0
+    for seg in tracks:
+        pad_r = seg.width / 2.0
+        if _segment_intersects_box(
+            seg.x1, seg.y1, seg.x2, seg.y2,
+            xmin - pad_r, xmax + pad_r, ymin - pad_r, ymax + pad_r,
+        ):
+            raise RuntimeError(
+                f"Trilha {seg.net} invadiu zona keepout do texto traseiro: "
+                f"({seg.x1:.2f},{seg.y1:.2f})->({seg.x2:.2f},{seg.y2:.2f})"
+            )
 
     nets: dict[str, int] = {"": 0, "+5V": 1, "GND": 2, "CC1": 3, "CC2": 4}
     for comp in components:

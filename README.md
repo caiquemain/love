@@ -15,10 +15,10 @@ Projeto em Python que gera programaticamente uma placa de circuito impresso (PCB
   - **18 estrelas mais brilhantes** (espaçamento mínimo `≥ 4.5 mm`) com furo óptico dourado de `1.70 mm` e anel ENIG de `2.24 mm`, iluminadas pela face traseira via LEDs *reverse-mount*
   - Anel graduado frontal em `F.SilkS` (`94 mm` a `97 mm`) com pontos cardeais (`N, L, S, O`) e marcações de azimute a cada `5° / 15° / 30°`
 - **Face Traseira (`B.Cu` / `B.SilkS`) — Montagem SMT em um único lado:**
-  - Conector **USB-C 6 pinos (apenas alimentação)** na borda inferior (`x = 0, y = 46 mm`)
+  - Conector **USB-C 6 pinos 100% SMD (apenas alimentação)** na borda inferior (`TYPE-C 6P QT073`), alinhado ao contorno `Edge.Cuts` e sem furos passantes atravessando a placa
   - Par de resistores pulldown **5.1 kΩ (0603)** em `CC1` e `CC2` para negociação padrão de **5V** em carregadores USB-C
   - **18× LEDs SMD 1206 Reverse-Mount** branco quente / âmbar (`24-21UYC/S530-A3/TR8`, 589 nm) centralizados sobre os furos ópticos, cada um com resistor limitador **1 kΩ (0603)** (`~3 mA/LED`, consumo total `< 60 mA`)
-  - Roteamento planar em camada única (`B.Cu`, trilhas `0.30 mm`, clearance `≥ 0.20 mm`) e placa de serigrafia traseira em fonte monoespaçada (`DejaVu Sans Mono`)
+  - Roteamento planar em camada única (`B.Cu`, trilhas `0.30 mm`, clearance `≥ 0.20 mm`) com zona *keepout* protegendo a placa de texto em fonte monoespaçada (`DejaVu Sans Mono`), mantendo `B.SilkS` sem designadores (`D1`, `R1`, `J1`, preservados em `BOM.csv`/`CPL.csv`)
 
 ## Estrutura do Projeto
 
@@ -81,7 +81,7 @@ Em seguida, execute novamente `python3 generate_star_map.py`.
 
 | Qtd | Designators | Descrição | Footprint | LCSC Part # |
 |---:|---|---|---|---:|
-| 1 | `J1` | Conector USB-C 6 Pinos Power (`TYPE-C-31-M-17`) | `USB_C_Receptacle_HRO_TYPE-C-31-M-17` | `C283540` |
+| 1 | `J1` | Conector USB-C 6 Pinos Power Full-SMD (`TYPE-C 6P QT073`) | `USB-C-SMD_TYPE-C-6P-QT073` | `C2681548` |
 | 2 | `R1, R2` | Resistor 5.1 kΩ 1% 1/10W (CC1 / CC2 pulldown) | `0603` | `C23186` |
 | 18 | `D1..D18` | LED 1206 Reverse-Mount Âmbar 589 nm (`24-21UYC/S530-A3/TR8`) | `LED_1206_ReverseMount` | `C424133` |
 | 18 | `R3..R20` | Resistor 1 kΩ 1% 1/10W (limitador ~3 mA/LED) | `0603` | `C21190` |
